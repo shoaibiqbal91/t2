@@ -130,6 +130,7 @@ h1 {
 
 /* result card */
 .card {
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 12px);
   background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
   padding: 24px; display: grid; gap: 18px; min-width: 0;
 }
@@ -188,7 +189,7 @@ footer { font-size: 12px; color: var(--muted); max-width: 80ch; }
   <header class="top">
     <span class="eyebrow">66 cuisines · 7 regions · where to eat it best</span>
     <h1>World Cuisine Wheel</h1>
-    <p class="lede">Spin to pick tonight's cuisine. Each country comes with a dish to try and its most celebrated fine-dining tables, each linked to Google Maps.</p>
+    <p class="lede">Spin to pick tonight's cuisine. When the wheel stops, the country's top restaurants appear in the card beside the wheel (below it on phones), each with a Google Maps link.</p>
   </header>
 
   <div class="filters" id="filters" role="group" aria-label="Regions on the wheel"></div>
@@ -684,6 +685,7 @@ footer { font-size: 12px; color: var(--muted); max-width: 80ch; }
     const item = items[idx];
     statusEl.textContent = `Landed on ${item[0]}. Spin again for another cuisine.`;
     showResult(item, false);
+    revealResult();
     history.unshift(item[0]);
     if (history.length > 8) history.pop();
     renderHistory();
@@ -721,6 +723,14 @@ footer { font-size: 12px; color: var(--muted); max-width: 80ch; }
     resultEl.classList.remove("flash"); void resultEl.offsetWidth; resultEl.classList.add("flash");
   }
 
+  // On phones the result card sits below the wheel: bring it into view after a spin.
+  function revealResult() {
+    const r = resultEl.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.6) {
+      resultEl.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+    }
+  }
+
   function renderHistory() {
     historyEl.innerHTML = history.map(c => `<button class="hchip" type="button" data-c="${esc(c)}">${esc(c)}</button>`).join("");
   }
@@ -728,7 +738,7 @@ footer { font-size: 12px; color: var(--muted); max-width: 80ch; }
     const b = e.target.closest("button[data-c]");
     if (!b) return;
     const item = DATA.find(d => d[0] === b.dataset.c);
-    if (item) showResult(item, false);
+    if (item) { showResult(item, false); revealResult(); }
   });
 
   // ---------- wiring ----------
