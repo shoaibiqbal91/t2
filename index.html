@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>World Cuisine Wheel</title>
+<title>Sydney Cuisine Wheel</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -158,6 +158,9 @@ ol.restaurants li::before {
 }
 .r-name { font-weight: 700; font-size: 16px; line-height: 1.25; }
 .r-city { font-size: 13px; color: var(--muted); }
+.tier { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.tier.fine { background: var(--gold); color: var(--surface); }
+.tier.best { background: var(--surface-2); color: var(--muted); }
 .r-note { font-size: 14px; margin-top: 2px; }
 .map {
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
@@ -187,9 +190,9 @@ footer { font-size: 12px; color: var(--muted); max-width: 80ch; }
 <body>
 <div class="wrap">
   <header class="top">
-    <span class="eyebrow">66 cuisines · 7 regions · where to eat it best</span>
-    <h1>World Cuisine Wheel</h1>
-    <p class="lede">Spin to pick tonight's cuisine. When the wheel stops, the country's top restaurants appear in the card beside the wheel (below it on phones), each with a Google Maps link.</p>
+    <span class="eyebrow">30 cuisines · every table in Sydney</span>
+    <h1>Sydney Cuisine Wheel</h1>
+    <p class="lede">Spin to pick tonight's cuisine. When the wheel stops, the best places in Sydney to eat it appear in the card beside the wheel (below it on phones), each with a Google Maps link.</p>
   </header>
 
   <div class="filters" id="filters" role="group" aria-label="Regions on the wheel"></div>
@@ -220,8 +223,9 @@ footer { font-size: 12px; color: var(--muted); max-width: 80ch; }
   </section>
 
   <footer>
-    Picks favour long-running, critically recognised restaurants in each cuisine's home country (or, where noted, the best-known table abroad).
-    Awards, chefs and opening hours change, so check the restaurant's own site before you book. Map links open a Google Maps search for the restaurant by name and city.
+    Every restaurant is in Sydney, checked against current Sydney guides (Good Food Guide 2026, Broadsheet, Time Out, Gourmet Traveller) in November 2026.
+    Only cuisines with a strong Sydney restaurant are on the wheel. "Fine dining" marks hatted or high-end rooms; "Local favourite" marks the city's most-recommended, more casual spot where no fine diner exists for that cuisine.
+    Restaurants close and move, so check the restaurant's own site before you book. Map links open a Google Maps search by name and suburb.
   </footer>
 </div>
 
@@ -239,251 +243,107 @@ footer { font-size: 12px; color: var(--muted); max-width: 80ch; }
     { id: "oceania",   name: "Oceania" }
   ];
 
-  // [country, regionId, signature dish, [[restaurant, city, what it is]]]
+  // [country, regionId, signature dish, [[restaurant, suburb, what it is, tier]]]
+  // tier: "fine" = fine dining / hatted; "best" = the city's most-recommended spot, more casual
   const DATA = [
-    ["Japan", "eastasia", "Kaiseki, sushi and wagyu", [
-      ["Den", "Tokyo", "Playful modern Japanese from chef Zaiyu Hasegawa"],
-      ["Narisawa", "Tokyo", "Innovative satoyama cuisine built on Japanese terroir"],
-      ["Kikunoi Honten", "Kyoto", "Three-generation kaiseki house in Higashiyama"]]],
-    ["China", "eastasia", "Peking duck, dim sum and Sichuan hot pot", [
-      ["Lung King Heen", "Hong Kong", "Cantonese fine dining at the Four Seasons"],
-      ["Xin Rong Ji", "Beijing", "Refined Taizhou seafood cooking"],
-      ["Fu He Hui", "Shanghai", "Elegant vegetarian tasting menus"]]],
-    ["South Korea", "eastasia", "Bibimbap, galbi and kimchi jjigae", [
-      ["Mingles", "Seoul", "Modern Korean from chef Mingoo Kang"],
-      ["Jungsik", "Seoul", "The restaurant that defined New Korean cuisine"],
-      ["La Yeon", "Seoul", "Classical Korean on the top floor of The Shilla"]]],
-    ["Taiwan", "eastasia", "Beef noodle soup and xiao long bao", [
-      ["Mountain and Sea House", "Taipei", "Heritage Taiwanese banquet cooking"],
-      ["Logy", "Taipei", "Asian tasting menu by chef Ryogo Tahara"],
-      ["Din Tai Fung Xinyi", "Taipei", "The flagship of the famous dumpling house"]]],
+    ["Australia", "oceania", "Native ingredients, Sydney rock oysters and dry-aged fish", [
+      ["Saint Peter", "Paddington", "Josh Niland's whole-fish cooking; 3 hats, Good Food Guide 2026", "fine"],
+      ["Sixpenny", "Stanmore", "Intimate seasonal tasting menu; 3 hats, Good Food Guide 2026", "fine"],
+      ["Bennelong", "Sydney Opera House", "Peter Gilmore's modern Australian inside the Opera House", "fine"]]],
+    ["Japan", "eastasia", "Omakase sushi and wagyu", [
+      ["Omakase by Prefecture 48", "Sydney CBD", "Omakase counter; 2 hats, Good Food Guide 2026", "fine"],
+      ["Besuto", "Sydney CBD", "12-seat luxury omakase from Joel Best", "fine"],
+      ["Yoshii's Omakase", "Crown Sydney, Barangaroo", "Chef Ryuichi Yoshii's 10-seat counter at Nobu", "fine"]]],
+    ["China", "eastasia", "Peking duck, XO pippies and yum cha", [
+      ["Golden Century", "Crown Sydney, Barangaroo", "The Wong family's Cantonese icon, reopened in 2025", "fine"],
+      ["Mr Wong", "Sydney CBD", "Merivale's grand Cantonese dining room on Bridge Lane", "fine"],
+      ["Song Bird", "Double Bay", "Neil Perry's refined Cantonese", "fine"]]],
+    ["South Korea", "eastasia", "Galbi, bossam and banchan", [
+      ["Sang by Mabasa", "Surry Hills", "Widely called Sydney's best Korean restaurant", "fine"],
+      ["Soul Dining", "Surry Hills", "First Korean restaurant in Sydney to earn a chef's hat", "fine"],
+      ["Kobo", "Sydney CBD", "High-end Korean omakase from chef Jacob Lee", "fine"]]],
+    ["Thailand", "southasia", "Green curry, larb and boat noodles", [
+      ["Viand", "Woolloomooloo", "Award-winning, theatrical Thai for special occasions", "fine"],
+      ["Spice I Am", "Surry Hills", "Hatted, uncompromising Thai heat", "best"],
+      ["Porkfat", "Haymarket", "Hatted Central Thai cooking", "best"]]],
+    ["Vietnam", "southasia", "Pho, bun cha and banh xeo", [
+      ["Annamese", "Barangaroo", "High-end Vietnamese on the harbour, opened 2025", "fine"],
+      ["Lady Chu", "Potts Point", "Modern Vietnamese with a fresh twist", "best"],
+      ["An Restaurant", "Bankstown", "One of Sydney's oldest and most popular pho houses", "best"]]],
     ["India", "southasia", "Butter chicken, biryani and dosa", [
-      ["Indian Accent", "New Delhi", "Inventive modern Indian at The Lodhi"],
-      ["Bukhara", "New Delhi", "Legendary North-West Frontier tandoor at ITC Maurya"],
-      ["Masque", "Mumbai", "Seasonal tasting menus from Indian produce"]]],
-    ["Pakistan", "southasia", "Nihari, karahi and Lahori chargha", [
-      ["Andaaz", "Lahore", "Rooftop Mughlai dining facing Badshahi Mosque"],
-      ["Haveli Restaurant", "Lahore", "Fort Road rooftop with Walled City views"],
-      ["Kolachi", "Karachi", "Seafront Pakistani grill at Do Darya"]]],
-    ["Sri Lanka", "southasia", "Rice and curry, hoppers and crab curry", [
-      ["Ministry of Crab", "Colombo", "Lagoon crab in the Old Dutch Hospital"],
-      ["Nuga Gama", "Colombo", "Village-style Sri Lankan feast at Cinnamon Grand"]]],
-    ["Nepal", "southasia", "Momo and dal bhat", [
-      ["Krishnarpan", "Kathmandu", "Multi-course Nepali feast at Dwarika's Hotel"],
-      ["Bhojan Griha", "Kathmandu", "Nepali dining in a restored 150-year-old mansion"]]],
-    ["Thailand", "southasia", "Tom yum, green curry and pad krapow", [
-      ["Sorn", "Bangkok", "Intense Southern Thai tasting menu"],
-      ["Le Du", "Bangkok", "Modern Thai from chef Thitid 'Ton' Tassanakajohn"],
-      ["Baan Tepa", "Bangkok", "Chef Tam's garden-to-table Thai in a family home"]]],
-    ["Vietnam", "southasia", "Pho, bun cha and banh mi", [
-      ["Anan Saigon", "Ho Chi Minh City", "Modern Vietnamese street food elevated"],
-      ["Gia", "Hanoi", "Northern Vietnamese tasting menu by Sam Tran"],
-      ["Tầm Vị", "Hanoi", "Homestyle northern cooking in a rustic setting"]]],
-    ["Cambodia", "southasia", "Fish amok and lok lak", [
-      ["Cuisine Wat Damnak", "Siem Reap", "Seasonal Khmer tasting menus"],
-      ["Malis", "Phnom Penh", "Refined Khmer cuisine by chef Luu Meng"]]],
-    ["Indonesia", "southasia", "Rendang, satay and nasi goreng", [
-      ["Locavore NXT", "Ubud, Bali", "Hyper-local Indonesian tasting menu"],
-      ["Kaum", "Jakarta", "Indigenous Indonesian recipes, beautifully served"],
-      ["Hujan Locale", "Ubud, Bali", "Indonesian flavours from chef Will Meyrick"]]],
-    ["Malaysia", "southasia", "Nasi lemak, laksa and rendang", [
-      ["Dewakan", "Kuala Lumpur", "Malaysian-ingredient tasting menu above KL"],
-      ["Beta KL", "Kuala Lumpur", "Modern Malaysian across the states"],
-      ["Bijan", "Kuala Lumpur", "Classic Malay dining in a colonial bungalow"]]],
-    ["Singapore", "southasia", "Chilli crab, laksa and Hainanese chicken rice", [
-      ["Labyrinth", "Singapore", "Chef LG Han's reimagined Singaporean classics"],
-      ["Candlenut", "Singapore", "Peranakan cuisine from chef Malcolm Lee"],
-      ["Violet Oon Singapore", "Singapore", "Nonya classics at the National Gallery"]]],
-    ["Philippines", "southasia", "Adobo, sinigang and lechon", [
-      ["Toyo Eatery", "Manila", "Modern Filipino from chef Jordy Navarra"],
-      ["Hapag", "Manila", "Filipino heritage dishes reimagined"],
-      ["Gallery by Chele", "Manila", "Filipino produce through a modern lens"]]],
-    ["Turkey", "mideast", "Kebabs, meze and baklava", [
-      ["Turk Fatih Tutak", "Istanbul", "Anatolian memories in a modern tasting menu"],
-      ["Mikla", "Istanbul", "New Anatolian cuisine with Bosphorus views"],
-      ["Neolokal", "Istanbul", "Anatolian heritage recipes at SALT Galata"]]],
-    ["Lebanon", "mideast", "Mezze, kibbeh and shish taouk", [
-      ["Em Sherif", "Beirut", "Lavish set-menu Lebanese feast"],
-      ["Liza", "Beirut", "Lebanese home cooking in a restored palace"]]],
+      ["ABHI's", "North Strathfield", "Chef's hat, Good Food Guide 2025", "fine"],
+      ["The Grand Palace", "Sydney CBD", "Regal Indian fine dining hall", "fine"],
+      ["Spiced", "Barangaroo", "Classical North Indian on the harbour", "best"]]],
+    ["Pakistan", "southasia", "Nihari, karahi and seekh kebab", [
+      ["Lal Qila", "Darling Harbour", "Pakistani barbecue: malai boti and bihari kebab", "best"],
+      ["Sultans Palace", "Glebe", "Long-loved Pakistani biryani and curries", "best"]]],
+    ["Nepal", "southasia", "Momo, thali and choila", [
+      ["Third Eye", "Rockdale", "Rooftop Nepalese, momo specialists", "best"],
+      ["Heshela Newa Khaja Ghar", "Rockdale", "Newari cooking; momo platter four ways", "best"],
+      ["Momo Bar", "Manly", "Northern Beaches' favourite momo bar", "best"]]],
+    ["Sri Lanka", "southasia", "Hoppers, kottu roti and crab curry", [
+      ["Lankan Filling Station", "East Sydney", "Sri Lankan restaurant and bar, rare in inner Sydney", "best"],
+      ["XDream", "Toongabbie", "Little Sri Lanka's go-to for kottu and short eats", "best"]]],
+    ["Malaysia", "southasia", "Roti canai, nasi lemak and satay", [
+      ["Mamak", "Haymarket", "The roti institution; expect a queue", "best"]]],
+    ["Singapore", "southasia", "Laksa, Hainanese chicken rice and chilli crab", [
+      ["Temasek", "Parramatta", "Singaporean-Malaysian classics, famous for laksa", "best"]]],
+    ["Indonesia", "southasia", "Ayam penyet, rendang and nasi goreng", [
+      ["Medan Ciak", "Sydney CBD", "North Sumatran Medan cooking", "best"],
+      ["Ayam Penyet Ria", "Randwick", "Smashed fried chicken with sambal", "best"]]],
+    ["Philippines", "southasia", "Adobo, sisig and lechon", [
+      ["Rey's Place", "Darlinghurst", "Creative modern Filipino", "best"],
+      ["Mama Lor", "Rooty Hill", "Charcoal-grilled Filipino barbecue", "best"],
+      ["Panlasang Pinoy", "Kogarah", "Lechon, inasal and karaoke nights", "best"]]],
+    ["Lebanon", "mideast", "Mezze, kibbeh and charcoal chicken", [
+      ["Nour", "Surry Hills", "Progressive Levantine on Crown Street", "fine"],
+      ["Jasmin1", "Enmore", "Cheap, cheerful and one of Sydney's best Lebanese", "best"]]],
+    ["Turkey", "mideast", "Pide, meze and lamb kebabs", [
+      ["Anason", "Barangaroo", "Waterfront meze and seafood", "fine"],
+      ["Maydanoz", "Sydney CBD", "Aegean-coast Turkish, vegetable-forward", "fine"]]],
+    ["Israel", "mideast", "Hummus, shakshuka and grilled fish", [
+      ["Ezra", "Potts Point", "Tel Aviv-inspired; chef's menu", "best"]]],
     ["Iran", "mideast", "Kebab koobideh, tahdig and ghormeh sabzi", [
-      ["Berenjak", "London", "Tehran-style kebab house in Soho (abroad)"],
-      ["Sofreh", "New York", "Home-style Persian in Brooklyn (abroad)"]]],
-    ["Israel", "mideast", "Hummus, shakshuka and sabich", [
-      ["OCD", "Tel Aviv", "Intimate chef's counter tasting menu"],
-      ["Mashya", "Tel Aviv", "Modern Israeli cooking at the Mendeli Street Hotel"],
-      ["HaSalon", "Tel Aviv", "Eyal Shani's party-style dinner room"]]],
-    ["Jordan", "mideast", "Mansaf and maqluba", [
-      ["Fakhreldin", "Amman", "Classic Arabic dining in a 1950s villa"],
-      ["Sufra", "Amman", "Traditional Jordanian food on Rainbow Street"]]],
-    ["Georgia", "mideast", "Khachapuri, khinkali and churchkhela", [
-      ["Barbarestan", "Tbilisi", "Recipes from a 19th-century Georgian cookbook"],
-      ["Shavi Lomi", "Tbilisi", "Creative Georgian in a garden house"],
-      ["Café Littera", "Tbilisi", "Modern Georgian in the Writers' House garden"]]],
-    ["Armenia", "mideast", "Khorovats, dolma and lavash", [
-      ["Lavash", "Yerevan", "Traditional Armenian cooking in central Yerevan"],
-      ["Sherep", "Yerevan", "Contemporary Armenian with an open kitchen"]]],
-    ["Uzbekistan", "mideast", "Plov, samsa and shashlik", [
-      ["Caravan", "Tashkent", "Uzbek cuisine in a courtyard of crafts"],
-      ["Central Asian Plov Centre", "Tashkent", "Giant cauldrons of plov, the city's lunchtime ritual"]]],
-    ["France", "europe", "Coq au vin, bouillabaisse and soufflé", [
-      ["Guy Savoy", "Paris", "Haute cuisine in the Monnaie de Paris"],
-      ["Arpège", "Paris", "Alain Passard's vegetable-led tasting menus"],
-      ["Paul Bocuse", "Collonges-au-Mont-d'Or", "The temple of classic Lyonnais cuisine"]]],
-    ["Italy", "europe", "Handmade pasta, risotto and Neapolitan pizza", [
-      ["Osteria Francescana", "Modena", "Massimo Bottura's reimagined Emilian classics"],
-      ["Le Calandre", "Rubano", "The Alajmo family's modern Italian"],
-      ["Enoteca Pinchiorri", "Florence", "Grand Tuscan dining and a legendary cellar"]]],
-    ["Spain", "europe", "Paella, jamón ibérico and pintxos", [
-      ["El Celler de Can Roca", "Girona", "The Roca brothers' Catalan tasting menu"],
-      ["Disfrutar", "Barcelona", "Avant-garde Mediterranean creativity"],
-      ["Asador Etxebarri", "Axpe", "Wood-fire grill cooking in the Basque hills"]]],
-    ["Portugal", "europe", "Bacalhau, pastel de nata and grilled sardines", [
-      ["Belcanto", "Lisbon", "José Avillez's reinvented Portuguese cuisine"],
-      ["Il Gallo d'Oro", "Funchal, Madeira", "Atlantic fine dining at The Cliff Bay"],
-      ["Ocean", "Porches, Algarve", "Seafood tasting menu at Vila Vita Parc"]]],
-    ["Greece", "europe", "Moussaka, souvlaki and grilled octopus", [
-      ["Varoulko Seaside", "Piraeus", "Seafood by chef Lefteris Lazarou at Mikrolimano"],
-      ["Hytra", "Athens", "Modern Greek atop the Onassis Stegi"],
-      ["Botrini's", "Athens", "Ettore Botrini's Greek-Mediterranean menus"]]],
-    ["United Kingdom", "europe", "Sunday roast, fish and chips and beef Wellington", [
-      ["The Fat Duck", "Bray", "Heston Blumenthal's multi-sensory menu"],
-      ["Core by Clare Smyth", "London", "British produce at its most refined"],
-      ["Rules", "London", "London's oldest restaurant, serving game since 1798"]]],
-    ["Ireland", "europe", "Irish stew, soda bread and oysters", [
-      ["Chapter One", "Dublin", "Mickael Viljanen's modern Irish tasting menu"],
-      ["Liath", "Dublin", "Intimate tasting menu in Blackrock"],
-      ["Aimsir", "Celbridge, Kildare", "Strictly Irish ingredients, cooked with precision"]]],
-    ["Germany", "europe", "Schnitzel, bratwurst and spätzle", [
-      ["Tantris", "Munich", "Iconic 1970s fine-dining landmark"],
-      ["Schwarzwaldstube", "Baiersbronn", "Classic haute cuisine in the Black Forest"],
-      ["Rutz", "Berlin", "Natural-ingredient tasting menus in Mitte"]]],
-    ["Austria", "europe", "Wiener schnitzel, tafelspitz and Sachertorte", [
-      ["Steirereck", "Vienna", "Heinz Reitbauer's Austrian cuisine in the Stadtpark"],
-      ["Mraz & Sohn", "Vienna", "Inventive father-and-son tasting menus"],
-      ["Ikarus", "Salzburg", "Rotating guest chefs at Hangar-7"]]],
-    ["Switzerland", "europe", "Fondue, raclette and rösti", [
-      ["Schloss Schauenstein", "Fürstenau", "Andreas Caminada's castle restaurant"],
-      ["Cheval Blanc by Peter Knogl", "Basel", "French-Swiss haute cuisine on the Rhine"],
-      ["Kronenhalle", "Zurich", "Classic Swiss dining among a famous art collection"]]],
-    ["Belgium", "europe", "Moules-frites, waffles and carbonnade", [
-      ["Hof van Cleve", "Kruishoutem", "Peter Goossens' Flemish fine dining"],
-      ["Zilte", "Antwerp", "Viki Geunes' tasting menu atop the MAS museum"],
-      ["Bon-Bon", "Brussels", "Christophe Hardiquest's produce-driven menus"]]],
-    ["Netherlands", "europe", "Stamppot, herring and bitterballen", [
-      ["De Librije", "Zwolle", "Jonnie Boer's Dutch cuisine in a former prison"],
-      ["Ciel Bleu", "Amsterdam", "Skyline fine dining at Hotel Okura"],
-      ["Rijks", "Amsterdam", "Dutch produce at the Rijksmuseum"]]],
-    ["Denmark", "europe", "Smørrebrød and New Nordic cuisine", [
-      ["Alchemist", "Copenhagen", "Rasmus Munk's immersive 'holistic cuisine'"],
-      ["Kadeau", "Copenhagen", "New Nordic inspired by the island of Bornholm"],
-      ["Jordnær", "Gentofte", "Seafood-led fine dining in a manor house"]]],
-    ["Sweden", "europe", "Meatballs, gravlax and kanelbullar", [
-      ["Frantzén", "Stockholm", "Nordic-Japanese tasting menu by Björn Frantzén"],
-      ["Aira", "Stockholm", "Modern Nordic on Djurgården"],
-      ["Ekstedt", "Stockholm", "Everything cooked over open fire, no gas, no electricity"]]],
-    ["Norway", "europe", "Salmon, fårikål and brunost", [
-      ["Maaemo", "Oslo", "Esben Holmboe Bang's Norwegian nature menus"],
-      ["Re-naa", "Stavanger", "Sasha Hanssen's west-coast seafood menus"],
-      ["Credo", "Trondheim", "Hyper-local Trøndelag cuisine"]]],
-    ["Finland", "europe", "Karelian pies, salmon soup and reindeer", [
-      ["Palace", "Helsinki", "Harbour-view Nordic fine dining"],
-      ["Olo", "Helsinki", "Modern Finnish tasting menus"]]],
-    ["Iceland", "europe", "Lamb, skyr and Arctic char", [
-      ["Dill", "Reykjavík", "Pioneering New Nordic Icelandic cuisine"],
-      ["Óx", "Reykjavík", "Seventeen-seat chef's counter"]]],
-    ["Czechia", "europe", "Svíčková, goulash and trdelník", [
-      ["Field", "Prague", "Modern Czech produce in the Old Town"],
-      ["La Degustation Bohême Bourgeoise", "Prague", "Czech recipes reimagined as a tasting menu"]]],
-    ["Poland", "europe", "Pierogi, żurek and bigos", [
-      ["Bottiglieria 1881", "Kraków", "Modern Polish tasting menu in Kazimierz"],
-      ["U Fukiera", "Warsaw", "Historic Old Town dining room"]]],
-    ["Hungary", "europe", "Goulash, chicken paprikash and lángos", [
-      ["Stand", "Budapest", "Modern Hungarian by Tamás Széll and Szabina Szulló"],
-      ["Borkonyha Winekitchen", "Budapest", "Hungarian dishes with deep wine pairings"],
-      ["Gundel", "Budapest", "Grand dining room serving classics since 1910"]]],
-    ["Croatia", "europe", "Black risotto, peka and pašticada", [
-      ["Noel", "Zagreb", "Croatian creative tasting menus"],
-      ["Restaurant 360", "Dubrovnik", "Dining on the old city walls"],
-      ["Pelegrini", "Šibenik", "Dalmatian cuisine facing the cathedral"]]],
-    ["Ukraine", "europe", "Borscht, varenyky and holubtsi", [
-      ["100 Rokiv Tomu Vpered", "Kyiv", "Ievgen Klopotenko's modern Ukrainian"],
-      ["Kanapa", "Kyiv", "Reinvented Ukrainian on Andriyivskyy Descent"],
-      ["Ostannya Barykada", "Kyiv", "All-Ukrainian ingredients beneath Maidan"]]],
-    ["Russia", "europe", "Pelmeni, borscht and blini", [
-      ["White Rabbit", "Moscow", "Vladimir Mukhin's modern Russian under a glass dome"],
-      ["Twins Garden", "Moscow", "Farm-to-table menus from the Berezutskiy twins"],
-      ["Café Pushkin", "Moscow", "Imperial-era Russian dining, open around the clock"]]],
+      ["Jaam E Jam", "Hornsby", "Persian home cooking done right", "best"],
+      ["Tida Persian Food", "North Willoughby", "Saffron rice and family recipes; 4/5 Time Out", "best"],
+      ["Darband", "Kingsford", "Two-decade Persian favourite, reopened 2025", "best"]]],
+    ["Egypt", "africa", "Molokhia, koshari and stuffed pigeon", [
+      ["Aalia", "Martin Place, CBD", "Middle Eastern and North African fine dining; ex-NSW Restaurant of the Year", "fine"]]],
     ["Morocco", "africa", "Tagine, couscous and pastilla", [
-      ["Al Fassia", "Marrakech", "Moroccan classics from an all-women team"],
-      ["Le Marocain", "Marrakech", "Moroccan fine dining at La Mamounia"],
-      ["Dar Yacout", "Marrakech", "Palatial medina riad with a rooftop terrace"]]],
-    ["Tunisia", "africa", "Couscous, brik and lablabi", [
-      ["Dar El Jeld", "Tunis", "Tunisian fine dining in a medina palace"]]],
-    ["Egypt", "africa", "Koshari, molokhia and ful medames", [
-      ["Khufu's", "Giza", "Modern Egyptian facing the Great Pyramids"],
-      ["Abou El Sid", "Cairo", "Classic Egyptian dishes in Zamalek"]]],
+      ["Café Tanja", "Surry Hills", "Tagines, tchouktchouka and mint tea", "best"],
+      ["Moorish Blue", "McMahons Point", "North African with a harbour backdrop", "best"]]],
     ["Ethiopia", "africa", "Injera, doro wat and tibs", [
-      ["Yod Abyssinia", "Addis Ababa", "Traditional feast with live music and dance"],
-      ["2000 Habesha", "Addis Ababa", "Cultural restaurant with an Ethiopian buffet"],
-      ["Kategna", "Addis Ababa", "Elevated Ethiopian classics in Bole"]]],
-    ["Nigeria", "africa", "Jollof rice, suya and egusi soup", [
-      ["Ikoyi", "London", "West African spice-led fine dining (abroad)"],
-      ["Yellow Chilli", "Lagos", "Upscale Nigerian classics on Victoria Island"],
-      ["Terra Kulture", "Lagos", "Nigerian dining inside an arts centre"]]],
-    ["Kenya", "africa", "Nyama choma, ugali and pilau", [
-      ["Carnivore", "Nairobi", "Famous open-fire grill with meats carved at the table"],
-      ["Talisman", "Nairobi", "Fusion dining in a Karen country house"]]],
-    ["South Africa", "africa", "Braai, bobotie and bunny chow", [
-      ["Wolfgat", "Paternoster", "Kobus van der Merwe's West Coast foraged menu"],
-      ["La Colombe", "Cape Town", "Fine dining in the Constantia forest"],
-      ["FYN", "Cape Town", "African-Japanese tasting menu by Peter Tempelhoff"]]],
-    ["United States", "americas", "Barbecue, burgers and Southern fried chicken", [
-      ["The French Laundry", "Yountville, CA", "Thomas Keller's Napa Valley landmark"],
-      ["Eleven Madison Park", "New York", "Daniel Humm's Madison Square dining room"],
-      ["Alinea", "Chicago", "Grant Achatz's avant-garde progressive menu"]]],
-    ["Canada", "americas", "Poutine, butter tarts and Montreal bagels", [
-      ["Alo", "Toronto", "French-leaning tasting menu by Patrick Kriss"],
-      ["Joe Beef", "Montreal", "Exuberant Québécois classics"],
-      ["Toqué!", "Montreal", "Normand Laprise's Québec terroir pioneer"]]],
+      ["Gursha Ethiopian", "Blacktown", "Good Food Guide Critics' Pick 2025", "best"],
+      ["Blue Nile", "Blacktown", "Time Out's pick for the best Ethiopian in Sydney", "best"]]],
+    ["Senegal", "africa", "Thieboudienne, yassa and mafé", [
+      ["Lat-Dior African Eatery", "Newtown", "Senegalese-owned West and North African kitchen", "best"]]],
+    ["Greece", "europe", "Moussaka, souvlaki and grilled octopus", [
+      ["Alpha", "Sydney CBD", "Refined modern Greek in a grand hall", "fine"],
+      ["The Apollo", "Potts Point", "Buzzing Greek; famous moussaka", "fine"],
+      ["Ikaria", "Bondi", "Greek seafood with ocean views", "best"]]],
+    ["Italy", "europe", "Handmade pasta, risotto and crudo", [
+      ["Icebergs Dining Room and Bar", "Bondi", "Italian above Bondi's ocean pool; 2 hats, 2026", "fine"],
+      ["Ormeggio at The Spit", "Mosman", "Alessandro Pavoni's marina Italian; 2 hats, 2026", "fine"],
+      ["Pilu at Freshwater", "Freshwater", "Sardinian by the beach; 2 hats, 2026", "fine"]]],
+    ["France", "europe", "Steak frites, soufflé and duck", [
+      ["Armorica Grand Brasserie", "Surry Hills", "Grand brasserie; gold-dusted chocolate bar dessert", "fine"],
+      ["Franca", "Potts Point", "Elegant French for Francophiles", "fine"],
+      ["Bistro Moncur", "Woollahra", "Classic bistro; famous steak and frites", "best"]]],
+    ["Spain", "europe", "Paella, jamón and tapas", [
+      ["Tapavino", "Circular Quay", "Best place in town to explore Spanish wine", "best"],
+      ["BORN by Tapavino", "Barangaroo", "Spanish classics with a modern twist", "best"],
+      ["Encasa", "Haymarket", "Loved for paella and tortilla", "best"]]],
     ["Mexico", "americas", "Mole, tacos al pastor and tamales", [
-      ["Pujol", "Mexico City", "Enrique Olvera's mole madre and taco omakase"],
-      ["Quintonil", "Mexico City", "Jorge Vallejo's modern Mexican in Polanco"],
-      ["Rosetta", "Mexico City", "Elena Reygadas' Roma Norte townhouse"]]],
-    ["Cuba", "americas", "Ropa vieja, moros y cristianos and Cuban sandwich", [
-      ["La Guarida", "Havana", "Celebrated paladar in a crumbling Centro mansion"],
-      ["San Cristóbal", "Havana", "Antique-filled paladar in Centro Habana"]]],
-    ["Colombia", "americas", "Bandeja paisa, ajiaco and arepas", [
-      ["Leo", "Bogotá", "Leonor Espinosa's biodiversity tasting menu"],
-      ["El Chato", "Bogotá", "Álvaro Clavijo's modern Colombian"],
-      ["Celele", "Cartagena", "Caribbean Colombian ingredients in Getsemaní"]]],
-    ["Ecuador", "americas", "Ceviche, locro de papa and encebollado", [
-      ["Nuema", "Quito", "Andean-Amazon tasting menu"],
-      ["Zazu", "Quito", "Upscale Ecuadorian-Latin fusion"]]],
-    ["Peru", "americas", "Ceviche, lomo saltado and ají de gallina", [
-      ["Central", "Lima", "Virgilio Martínez's Peru by altitude"],
-      ["Maido", "Lima", "Nikkei cuisine by Mitsuharu Tsumura"],
-      ["Kjolle", "Lima", "Pía León's colourful Peruvian ingredients"]]],
-    ["Bolivia", "americas", "Salteñas, silpancho and quinoa", [
-      ["Gustu", "La Paz", "Bolivian-only ingredients at altitude"]]],
-    ["Brazil", "americas", "Feijoada, picanha and moqueca", [
-      ["D.O.M.", "São Paulo", "Alex Atala's Amazonian ingredients"],
-      ["Lasai", "Rio de Janeiro", "Rafa Costa e Silva's farm-driven menu"],
-      ["Mocotó", "São Paulo", "Iconic northeastern sertanejo cooking"]]],
+      ["Maiz", "Newtown", "One of Sydney's few hatted Mexican restaurants", "fine"],
+      ["Rosa Cienfuegos", "Dulwich Hill", "Hole-in-the-wall with Sydney's best tacos and tamales", "best"],
+      ["Mejico", "Sydney CBD", "Modern Mexican and tequila, over a decade running", "best"]]],
+    ["Peru", "americas", "Ceviche, lomo saltado and anticuchos", [
+      ["Moche", "Pyrmont", "Dedicated Peruvian kitchen", "best"]]],
     ["Argentina", "americas", "Asado, empanadas and dulce de leche", [
-      ["Don Julio", "Buenos Aires", "Palermo's celebrated parrilla"],
-      ["Aramburu", "Buenos Aires", "Gonzalo Aramburu's tasting menu"],
-      ["Elena", "Buenos Aires", "Dry-aged beef at the Four Seasons"]]],
-    ["Chile", "americas", "Pastel de choclo, empanadas and curanto", [
-      ["Boragó", "Santiago", "Rodolfo Guzmán's endemic Chilean ingredients"],
-      ["99 Restaurante", "Santiago", "Relaxed modern Chilean tasting menu"],
-      ["Ambrosía", "Santiago", "Carolina Bazán's bistro-style fine dining"]]],
-    ["Australia", "oceania", "Barramundi, lamb and pavlova", [
-      ["Attica", "Melbourne", "Ben Shewry's native-ingredient menus"],
-      ["Quay", "Sydney", "Peter Gilmore's harbour-view fine dining"],
-      ["Brae", "Birregurra", "Dan Hunter's farm restaurant in Victoria"]]],
-    ["New Zealand", "oceania", "Hāngī, lamb and green-lipped mussels", [
-      ["Amisfield", "Queenstown", "Foraged menus at a Central Otago winery"],
-      ["Pasture", "Auckland", "Fire-led chef's counter in Parnell"]]]
+      ["Porteño", "Surry Hills", "Whole beasts on the parrilla and asador", "fine"]]],
+    ["Brazil", "americas", "Picanha, feijoada and pão de queijo", [
+      ["BRAZA Churrascaria", "Darling Harbour", "All-you-can-eat skewered meats", "best"],
+      ["Kitanda", "Darlinghurst", "Brazilian bites and live music", "best"]]]
   ];
 
   const regionName = Object.fromEntries(REGIONS.map(r => [r.id, r.name]));
@@ -693,7 +553,7 @@ footer { font-size: 12px; color: var(--muted); max-width: 80ch; }
 
   // ---------- result ----------
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const mapUrl = (name, city) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${name}, ${city}`);
+  const mapUrl = (name, city) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${name}, ${city}, Sydney NSW`);
   const pinSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
 
   function showResult(item, isExample) {
@@ -707,19 +567,19 @@ footer { font-size: 12px; color: var(--muted); max-width: 80ch; }
         <h2 class="country">${esc(country)}</h2>
         <p class="dish">Order: <b>${esc(dish)}</b></p>
       </div>
-      <p class="list-label">Top tables</p>
+      <p class="list-label">Where to eat it in Sydney</p>
       <ol class="restaurants">
-        ${rs.map(([name, city, note]) => `
+        ${rs.map(([name, city, note, tier]) => `
           <li>
             <div>
-              <div class="r-name">${esc(name)}</div>
+              <div class="r-name">${esc(name)} <span class="tier ${tier}">${tier === "fine" ? "Fine dining" : "Local favourite"}</span></div>
               <div class="r-city">${esc(city)}</div>
               <div class="r-note">${esc(note)}</div>
             </div>
             <a class="map" href="${mapUrl(name, city)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(name)} in Google Maps">${pinSvg}Map</a>
           </li>`).join("")}
       </ol>
-      <p class="fine">Check opening hours and book ahead; most of these take reservations weeks out.</p>`;
+      <p class="fine">Check opening hours and book ahead; the fine-dining rooms often book out weeks in advance.</p>`;
     resultEl.classList.remove("flash"); void resultEl.offsetWidth; resultEl.classList.add("flash");
   }
 
