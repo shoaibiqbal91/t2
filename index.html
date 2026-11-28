@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World Cuisine Wheel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: wheel + pointer on the left, "tonight's table" result card on the right; stacks to one column on phones. */
+:root {
+  --bg: #F2F4F7;
+  --surface: #FFFFFF;
+  --surface-2: #E9ECF1;
+  --ink: #161821;
+  --muted: #586073;
+  --line: #D9DEE6;
+  --accent: #C8323F;
+  --accent-ink: #FFFFFF;
+  --gold: #B97C0C;
+  --hub: #161821;
+  --hub-ink: #FFFFFF;
+  --shadow: 0 1px 2px rgba(22,24,33,.06), 0 8px 28px rgba(22,24,33,.08);
+  --font-display: "Young Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* region hues for wheel slices */
+  --r-eastasia: #C9384A;
+  --r-southasia: #E39B21;
+  --r-mideast: #2A8A80;
+  --r-europe: #3B5BA9;
+  --r-africa: #6F9128;
+  --r-americas: #8A4DAE;
+  --r-oceania: #1D86B5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111219; --surface: #1A1C26; --surface-2: #232633; --ink: #EFF1F6; --muted: #9CA3B6;
+    --line: #2D3140; --accent: #FF6B5E; --accent-ink: #1A0C0B; --gold: #E9B24C; --hub: #EFF1F6; --hub-ink: #111219;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    --r-eastasia: #D9505F; --r-southasia: #E9A93A; --r-mideast: #35A196; --r-europe: #5A78C4;
+    --r-africa: #84A73A; --r-americas: #A066C2; --r-oceania: #2E9DCC;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111219; --surface: #1A1C26; --surface-2: #232633; --ink: #EFF1F6; --muted: #9CA3B6;
+  --line: #2D3140; --accent: #FF6B5E; --accent-ink: #1A0C0B; --gold: #E9B24C; --hub: #EFF1F6; --hub-ink: #111219;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  --r-eastasia: #D9505F; --r-southasia: #E9A93A; --r-mideast: #35A196; --r-europe: #5A78C4;
+  --r-africa: #84A73A; --r-americas: #A066C2; --r-oceania: #2E9DCC;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body {
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 24px;
+}
+
+header.top { display: grid; gap: 6px; }
+.eyebrow {
+  font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+h1 {
+  font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 5vw, 46px);
+  line-height: 1.05; margin: 0; text-wrap: balance;
+}
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip {
+  font: inherit; font-size: 14px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  cursor: pointer; transition: background .15s, border-color .15s, opacity .15s;
+}
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.chip[aria-pressed="false"] { opacity: .5; background: transparent; }
+.chip[aria-pressed="false"] .dot { background: transparent; box-shadow: inset 0 0 0 2px var(--c); }
+.chip .n { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.chip:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.chip.all { font-weight: 600; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 880px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+.stage { display: grid; justify-items: center; gap: 18px; }
+.wheel-box { position: relative; width: min(100%, 560px); aspect-ratio: 1; max-width: 100%; }
+#wheel { width: 100%; height: 100%; display: block; cursor: pointer; border-radius: 50%; touch-action: manipulation; }
+.pointer {
+  position: absolute; left: 50%; top: -14px; width: 34px; height: 44px; transform: translateX(-50%);
+  transform-origin: 50% 8px; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25));
+}
+.pointer.tick { animation: tick .12s ease-out; }
+@keyframes tick { 0% { transform: translateX(-50%) rotate(0); } 40% { transform: translateX(-50%) rotate(-14deg); } 100% { transform: translateX(-50%) rotate(0); } }
+.hub {
+  position: absolute; left: 50%; top: 50%; width: 23%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 0; background: var(--hub); color: var(--hub-ink);
+  font-family: var(--font-display); font-size: clamp(16px, 3.4vw, 24px); cursor: pointer;
+  box-shadow: 0 0 0 6px var(--surface), 0 6px 18px rgba(0,0,0,.25);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; line-height: 1;
+}
+.hub small { display: block; font-family: var(--font-body); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+.hub:disabled { cursor: progress; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.btn {
+  font: inherit; font-weight: 600; font-size: 15px; padding: 11px 22px; border-radius: 999px; cursor: pointer;
+  border: 1px solid transparent; background: var(--accent); color: var(--accent-ink);
+}
+.btn:disabled { opacity: .6; cursor: progress; }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--ink); font-weight: 500; }
+.status { font-size: 13px; color: var(--muted); text-align: center; min-height: 1.5em; font-variant-numeric: tabular-nums; }
+
+/* result card */
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+  padding: 24px; display: grid; gap: 18px; min-width: 0;
+}
+.card.flash { animation: land .5s ease-out; }
+@keyframes land { from { transform: translateY(8px); opacity: .4; } to { transform: none; opacity: 1; } }
+.res-head { display: grid; gap: 6px; }
+.res-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-weight: 500; }
+.tag .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.example { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+h2.country { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.05; margin: 0; text-wrap: balance; }
+.dish { margin: 0; color: var(--muted); }
+.dish b { color: var(--ink); font-weight: 600; }
+
+.list-label { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+ol.restaurants { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: r; }
+ol.restaurants li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg);
+}
+ol.restaurants li::before {
+  counter-increment: r; content: counter(r);
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 15px; background: var(--surface-2); color: var(--ink);
+}
+.r-name { font-weight: 700; font-size: 16px; line-height: 1.25; }
+.r-city { font-size: 13px; color: var(--muted); }
+.r-note { font-size: 14px; margin-top: 2px; }
+.map {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font-size: 14px; font-weight: 600; text-decoration: none; color: var(--accent);
+  padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+}
+.map:hover { border-color: var(--accent); }
+.map svg { width: 16px; height: 16px; flex: none; }
+@media (max-width: 480px) {
+  ol.restaurants li { grid-template-columns: auto minmax(0, 1fr); }
+  ol.restaurants li .map { grid-column: 2; justify-self: start; }
+}
+.fine { font-size: 12px; color: var(--muted); margin: 0; }
+
+.history { display: grid; gap: 8px; }
+.history-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.history-row:empty::after { content: "Your spins will appear here."; font-size: 13px; color: var(--muted); }
+.hchip { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+
+footer { font-size: 12px; color: var(--muted); max-width: 80ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card.flash, .pointer.tick { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">66 cuisines · 7 regions · where to eat it best</span>
+    <h1>World Cuisine Wheel</h1>
+    <p class="lede">Spin to pick tonight's cuisine. Each country comes with a dish to try and its most celebrated fine-dining tables, each linked to Google Maps.</p>
+  </header>
+
+  <div class="filters" id="filters" role="group" aria-label="Regions on the wheel"></div>
+
+  <div class="main">
+    <section class="stage" aria-label="Spin wheel">
+      <div class="wheel-box">
+        <canvas id="wheel" aria-label="Cuisine wheel. Click to spin." role="img"></canvas>
+        <svg class="pointer" id="pointer" viewBox="0 0 34 44" aria-hidden="true">
+          <path d="M17 43 L3 10 A14 14 0 1 1 31 10 Z" fill="var(--accent)" stroke="var(--surface)" stroke-width="2.5"/>
+          <circle cx="17" cy="14" r="4.5" fill="var(--surface)"/>
+        </svg>
+        <button class="hub" id="hub" type="button" aria-label="Spin the wheel">Spin<small>tap</small></button>
+      </div>
+      <div class="controls">
+        <button class="btn" id="spinBtn" type="button">Spin the wheel</button>
+        <button class="btn ghost" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="result" aria-live="polite" aria-label="Result"></section>
+  </div>
+
+  <section class="history" aria-label="Recent spins">
+    <p class="list-label">Recent spins</p>
+    <div class="history-row" id="history"></div>
+  </section>
+
+  <footer>
+    Picks favour long-running, critically recognised restaurants in each cuisine's home country (or, where noted, the best-known table abroad).
+    Awards, chefs and opening hours change, so check the restaurant's own site before you book. Map links open a Google Maps search for the restaurant by name and city.
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const REGIONS = [
+    { id: "eastasia",  name: "East Asia" },
+    { id: "southasia", name: "South & Southeast Asia" },
+    { id: "mideast",   name: "Middle East & Central Asia" },
+    { id: "europe",    name: "Europe" },
+    { id: "africa",    name: "Africa" },
+    { id: "americas",  name: "Americas" },
+    { id: "oceania",   name: "Oceania" }
+  ];
+
+  // [country, regionId, signature dish, [[restaurant, city, what it is]]]
+  const DATA = [
+    ["Japan", "eastasia", "Kaiseki, sushi and wagyu", [
+      ["Den", "Tokyo", "Playful modern Japanese from chef Zaiyu Hasegawa"],
+      ["Narisawa", "Tokyo", "Innovative satoyama cuisine built on Japanese terroir"],
+      ["Kikunoi Honten", "Kyoto", "Three-generation kaiseki house in Higashiyama"]]],
+    ["China", "eastasia", "Peking duck, dim sum and Sichuan hot pot", [
+      ["Lung King Heen", "Hong Kong", "Cantonese fine dining at the Four Seasons"],
+      ["Xin Rong Ji", "Beijing", "Refined Taizhou seafood cooking"],
+      ["Fu He Hui", "Shanghai", "Elegant vegetarian tasting menus"]]],
+    ["South Korea", "eastasia", "Bibimbap, galbi and kimchi jjigae", [
+      ["Mingles", "Seoul", "Modern Korean from chef Mingoo Kang"],
+      ["Jungsik", "Seoul", "The restaurant that defined New Korean cuisine"],
+      ["La Yeon", "Seoul", "Classical Korean on the top floor of The Shilla"]]],
+    ["Taiwan", "eastasia", "Beef noodle soup and xiao long bao", [
+      ["Mountain and Sea House", "Taipei", "Heritage Taiwanese banquet cooking"],
+      ["Logy", "Taipei", "Asian tasting menu by chef Ryogo Tahara"],
+      ["Din Tai Fung Xinyi", "Taipei", "The flagship of the famous dumpling house"]]],
+    ["India", "southasia", "Butter chicken, biryani and dosa", [
+      ["Indian Accent", "New Delhi", "Inventive modern Indian at The Lodhi"],
+      ["Bukhara", "New Delhi", "Legendary North-West Frontier tandoor at ITC Maurya"],
+      ["Masque", "Mumbai", "Seasonal tasting menus from Indian produce"]]],
+    ["Pakistan", "southasia", "Nihari, karahi and Lahori chargha", [
+      ["Andaaz", "Lahore", "Rooftop Mughlai dining facing Badshahi Mosque"],
+      ["Haveli Restaurant", "Lahore", "Fort Road rooftop with Walled City views"],
+      ["Kolachi", "Karachi", "Seafront Pakistani grill at Do Darya"]]],
+    ["Sri Lanka", "southasia", "Rice and curry, hoppers and crab curry", [
+      ["Ministry of Crab", "Colombo", "Lagoon crab in the Old Dutch Hospital"],
+      ["Nuga Gama", "Colombo", "Village-style Sri Lankan feast at Cinnamon Grand"]]],
+    ["Nepal", "southasia", "Momo and dal bhat", [
+      ["Krishnarpan", "Kathmandu", "Multi-course Nepali feast at Dwarika's Hotel"],
+      ["Bhojan Griha", "Kathmandu", "Nepali dining in a restored 150-year-old mansion"]]],
+    ["Thailand", "southasia", "Tom yum, green curry and pad krapow", [
+      ["Sorn", "Bangkok", "Intense Southern Thai tasting menu"],
+      ["Le Du", "Bangkok", "Modern Thai from chef Thitid 'Ton' Tassanakajohn"],
+      ["Baan Tepa", "Bangkok", "Chef Tam's garden-to-table Thai in a family home"]]],
+    ["Vietnam", "southasia", "Pho, bun cha and banh mi", [
+      ["Anan Saigon", "Ho Chi Minh City", "Modern Vietnamese street food elevated"],
+      ["Gia", "Hanoi", "Northern Vietnamese tasting menu by Sam Tran"],
+      ["Tầm Vị", "Hanoi", "Homestyle northern cooking in a rustic setting"]]],
+    ["Cambodia", "southasia", "Fish amok and lok lak", [
+      ["Cuisine Wat Damnak", "Siem Reap", "Seasonal Khmer tasting menus"],
+      ["Malis", "Phnom Penh", "Refined Khmer cuisine by chef Luu Meng"]]],
+    ["Indonesia", "southasia", "Rendang, satay and nasi goreng", [
+      ["Locavore NXT", "Ubud, Bali", "Hyper-local Indonesian tasting menu"],
+      ["Kaum", "Jakarta", "Indigenous Indonesian recipes, beautifully served"],
+      ["Hujan Locale", "Ubud, Bali", "Indonesian flavours from chef Will Meyrick"]]],
+    ["Malaysia", "southasia", "Nasi lemak, laksa and rendang", [
+      ["Dewakan", "Kuala Lumpur", "Malaysian-ingredient tasting menu above KL"],
+      ["Beta KL", "Kuala Lumpur", "Modern Malaysian across the states"],
+      ["Bijan", "Kuala Lumpur", "Classic Malay dining in a colonial bungalow"]]],
+    ["Singapore", "southasia", "Chilli crab, laksa and Hainanese chicken rice", [
+      ["Labyrinth", "Singapore", "Chef LG Han's reimagined Singaporean classics"],
+      ["Candlenut", "Singapore", "Peranakan cuisine from chef Malcolm Lee"],
+      ["Violet Oon Singapore", "Singapore", "Nonya classics at the National Gallery"]]],
+    ["Philippines", "southasia", "Adobo, sinigang and lechon", [
+      ["Toyo Eatery", "Manila", "Modern Filipino from chef Jordy Navarra"],
+      ["Hapag", "Manila", "Filipino heritage dishes reimagined"],
+      ["Gallery by Chele", "Manila", "Filipino produce through a modern lens"]]],
+    ["Turkey", "mideast", "Kebabs, meze and baklava", [
+      ["Turk Fatih Tutak", "Istanbul", "Anatolian memories in a modern tasting menu"],
+      ["Mikla", "Istanbul", "New Anatolian cuisine with Bosphorus views"],
+      ["Neolokal", "Istanbul", "Anatolian heritage recipes at SALT Galata"]]],
+    ["Lebanon", "mideast", "Mezze, kibbeh and shish taouk", [
+      ["Em Sherif", "Beirut", "Lavish set-menu Lebanese feast"],
+      ["Liza", "Beirut", "Lebanese home cooking in a restored palace"]]],
+    ["Iran", "mideast", "Kebab koobideh, tahdig and ghormeh sabzi", [
+      ["Berenjak", "London", "Tehran-style kebab house in Soho (abroad)"],
+      ["Sofreh", "New York", "Home-style Persian in Brooklyn (abroad)"]]],
+    ["Israel", "mideast", "Hummus, shakshuka and sabich", [
+      ["OCD", "Tel Aviv", "Intimate chef's counter tasting menu"],
+      ["Mashya", "Tel Aviv", "Modern Israeli cooking at the Mendeli Street Hotel"],
+      ["HaSalon", "Tel Aviv", "Eyal Shani's party-style dinner room"]]],
+    ["Jordan", "mideast", "Mansaf and maqluba", [
+      ["Fakhreldin", "Amman", "Classic Arabic dining in a 1950s villa"],
+      ["Sufra", "Amman", "Traditional Jordanian food on Rainbow Street"]]],
+    ["Georgia", "mideast", "Khachapuri, khinkali and churchkhela", [
+      ["Barbarestan", "Tbilisi", "Recipes from a 19th-century Georgian cookbook"],
+      ["Shavi Lomi", "Tbilisi", "Creative Georgian in a garden house"],
+      ["Café Littera", "Tbilisi", "Modern Georgian in the Writers' House garden"]]],
+    ["Armenia", "mideast", "Khorovats, dolma and lavash", [
+      ["Lavash", "Yerevan", "Traditional Armenian cooking in central Yerevan"],
+      ["Sherep", "Yerevan", "Contemporary Armenian with an open kitchen"]]],
+    ["Uzbekistan", "mideast", "Plov, samsa and shashlik", [
+      ["Caravan", "Tashkent", "Uzbek cuisine in a courtyard of crafts"],
+      ["Central Asian Plov Centre", "Tashkent", "Giant cauldrons of plov, the city's lunchtime ritual"]]],
+    ["France", "europe", "Coq au vin, bouillabaisse and soufflé", [
+      ["Guy Savoy", "Paris", "Haute cuisine in the Monnaie de Paris"],
+      ["Arpège", "Paris", "Alain Passard's vegetable-led tasting menus"],
+      ["Paul Bocuse", "Collonges-au-Mont-d'Or", "The temple of classic Lyonnais cuisine"]]],
+    ["Italy", "europe", "Handmade pasta, risotto and Neapolitan pizza", [
+      ["Osteria Francescana", "Modena", "Massimo Bottura's reimagined Emilian classics"],
+      ["Le Calandre", "Rubano", "The Alajmo family's modern Italian"],
+      ["Enoteca Pinchiorri", "Florence", "Grand Tuscan dining and a legendary cellar"]]],
+    ["Spain", "europe", "Paella, jamón ibérico and pintxos", [
+      ["El Celler de Can Roca", "Girona", "The Roca brothers' Catalan tasting menu"],
+      ["Disfrutar", "Barcelona", "Avant-garde Mediterranean creativity"],
+      ["Asador Etxebarri", "Axpe", "Wood-fire grill cooking in the Basque hills"]]],
+    ["Portugal", "europe", "Bacalhau, pastel de nata and grilled sardines", [
+      ["Belcanto", "Lisbon", "José Avillez's reinvented Portuguese cuisine"],
+      ["Il Gallo d'Oro", "Funchal, Madeira", "Atlantic fine dining at The Cliff Bay"],
+      ["Ocean", "Porches, Algarve", "Seafood tasting menu at Vila Vita Parc"]]],
+    ["Greece", "europe", "Moussaka, souvlaki and grilled octopus", [
+      ["Varoulko Seaside", "Piraeus", "Seafood by chef Lefteris Lazarou at Mikrolimano"],
+      ["Hytra", "Athens", "Modern Greek atop the Onassis Stegi"],
+      ["Botrini's", "Athens", "Ettore Botrini's Greek-Mediterranean menus"]]],
+    ["United Kingdom", "europe", "Sunday roast, fish and chips and beef Wellington", [
+      ["The Fat Duck", "Bray", "Heston Blumenthal's multi-sensory menu"],
+      ["Core by Clare Smyth", "London", "British produce at its most refined"],
+      ["Rules", "London", "London's oldest restaurant, serving game since 1798"]]],
+    ["Ireland", "europe", "Irish stew, soda bread and oysters", [
+      ["Chapter One", "Dublin", "Mickael Viljanen's modern Irish tasting menu"],
+      ["Liath", "Dublin", "Intimate tasting menu in Blackrock"],
+      ["Aimsir", "Celbridge, Kildare", "Strictly Irish ingredients, cooked with precision"]]],
+    ["Germany", "europe", "Schnitzel, bratwurst and spätzle", [
+      ["Tantris", "Munich", "Iconic 1970s fine-dining landmark"],
+      ["Schwarzwaldstube", "Baiersbronn", "Classic haute cuisine in the Black Forest"],
+      ["Rutz", "Berlin", "Natural-ingredient tasting menus in Mitte"]]],
+    ["Austria", "europe", "Wiener schnitzel, tafelspitz and Sachertorte", [
+      ["Steirereck", "Vienna", "Heinz Reitbauer's Austrian cuisine in the Stadtpark"],
+      ["Mraz & Sohn", "Vienna", "Inventive father-and-son tasting menus"],
+      ["Ikarus", "Salzburg", "Rotating guest chefs at Hangar-7"]]],
+    ["Switzerland", "europe", "Fondue, raclette and rösti", [
+      ["Schloss Schauenstein", "Fürstenau", "Andreas Caminada's castle restaurant"],
+      ["Cheval Blanc by Peter Knogl", "Basel", "French-Swiss haute cuisine on the Rhine"],
+      ["Kronenhalle", "Zurich", "Classic Swiss dining among a famous art collection"]]],
+    ["Belgium", "europe", "Moules-frites, waffles and carbonnade", [
+      ["Hof van Cleve", "Kruishoutem", "Peter Goossens' Flemish fine dining"],
+      ["Zilte", "Antwerp", "Viki Geunes' tasting menu atop the MAS museum"],
+      ["Bon-Bon", "Brussels", "Christophe Hardiquest's produce-driven menus"]]],
+    ["Netherlands", "europe", "Stamppot, herring and bitterballen", [
+      ["De Librije", "Zwolle", "Jonnie Boer's Dutch cuisine in a former prison"],
+      ["Ciel Bleu", "Amsterdam", "Skyline fine dining at Hotel Okura"],
+      ["Rijks", "Amsterdam", "Dutch produce at the Rijksmuseum"]]],
+    ["Denmark", "europe", "Smørrebrød and New Nordic cuisine", [
+      ["Alchemist", "Copenhagen", "Rasmus Munk's immersive 'holistic cuisine'"],
+      ["Kadeau", "Copenhagen", "New Nordic inspired by the island of Bornholm"],
+      ["Jordnær", "Gentofte", "Seafood-led fine dining in a manor house"]]],
+    ["Sweden", "europe", "Meatballs, gravlax and kanelbullar", [
+      ["Frantzén", "Stockholm", "Nordic-Japanese tasting menu by Björn Frantzén"],
+      ["Aira", "Stockholm", "Modern Nordic on Djurgården"],
+      ["Ekstedt", "Stockholm", "Everything cooked over open fire, no gas, no electricity"]]],
+    ["Norway", "europe", "Salmon, fårikål and brunost", [
+      ["Maaemo", "Oslo", "Esben Holmboe Bang's Norwegian nature menus"],
+      ["Re-naa", "Stavanger", "Sasha Hanssen's west-coast seafood menus"],
+      ["Credo", "Trondheim", "Hyper-local Trøndelag cuisine"]]],
+    ["Finland", "europe", "Karelian pies, salmon soup and reindeer", [
+      ["Palace", "Helsinki", "Harbour-view Nordic fine dining"],
+      ["Olo", "Helsinki", "Modern Finnish tasting menus"]]],
+    ["Iceland", "europe", "Lamb, skyr and Arctic char", [
+      ["Dill", "Reykjavík", "Pioneering New Nordic Icelandic cuisine"],
+      ["Óx", "Reykjavík", "Seventeen-seat chef's counter"]]],
+    ["Czechia", "europe", "Svíčková, goulash and trdelník", [
+      ["Field", "Prague", "Modern Czech produce in the Old Town"],
+      ["La Degustation Bohême Bourgeoise", "Prague", "Czech recipes reimagined as a tasting menu"]]],
+    ["Poland", "europe", "Pierogi, żurek and bigos", [
+      ["Bottiglieria 1881", "Kraków", "Modern Polish tasting menu in Kazimierz"],
+      ["U Fukiera", "Warsaw", "Historic Old Town dining room"]]],
+    ["Hungary", "europe", "Goulash, chicken paprikash and lángos", [
+      ["Stand", "Budapest", "Modern Hungarian by Tamás Széll and Szabina Szulló"],
+      ["Borkonyha Winekitchen", "Budapest", "Hungarian dishes with deep wine pairings"],
+      ["Gundel", "Budapest", "Grand dining room serving classics since 1910"]]],
+    ["Croatia", "europe", "Black risotto, peka and pašticada", [
+      ["Noel", "Zagreb", "Croatian creative tasting menus"],
+      ["Restaurant 360", "Dubrovnik", "Dining on the old city walls"],
+      ["Pelegrini", "Šibenik", "Dalmatian cuisine facing the cathedral"]]],
+    ["Ukraine", "europe", "Borscht, varenyky and holubtsi", [
+      ["100 Rokiv Tomu Vpered", "Kyiv", "Ievgen Klopotenko's modern Ukrainian"],
+      ["Kanapa", "Kyiv", "Reinvented Ukrainian on Andriyivskyy Descent"],
+      ["Ostannya Barykada", "Kyiv", "All-Ukrainian ingredients beneath Maidan"]]],
+    ["Russia", "europe", "Pelmeni, borscht and blini", [
+      ["White Rabbit", "Moscow", "Vladimir Mukhin's modern Russian under a glass dome"],
+      ["Twins Garden", "Moscow", "Farm-to-table menus from the Berezutskiy twins"],
+      ["Café Pushkin", "Moscow", "Imperial-era Russian dining, open around the clock"]]],
+    ["Morocco", "africa", "Tagine, couscous and pastilla", [
+      ["Al Fassia", "Marrakech", "Moroccan classics from an all-women team"],
+      ["Le Marocain", "Marrakech", "Moroccan fine dining at La Mamounia"],
+      ["Dar Yacout", "Marrakech", "Palatial medina riad with a rooftop terrace"]]],
+    ["Tunisia", "africa", "Couscous, brik and lablabi", [
+      ["Dar El Jeld", "Tunis", "Tunisian fine dining in a medina palace"]]],
+    ["Egypt", "africa", "Koshari, molokhia and ful medames", [
+      ["Khufu's", "Giza", "Modern Egyptian facing the Great Pyramids"],
+      ["Abou El Sid", "Cairo", "Classic Egyptian dishes in Zamalek"]]],
+    ["Ethiopia", "africa", "Injera, doro wat and tibs", [
+      ["Yod Abyssinia", "Addis Ababa", "Traditional feast with live music and dance"],
+      ["2000 Habesha", "Addis Ababa", "Cultural restaurant with an Ethiopian buffet"],
+      ["Kategna", "Addis Ababa", "Elevated Ethiopian classics in Bole"]]],
+    ["Nigeria", "africa", "Jollof rice, suya and egusi soup", [
+      ["Ikoyi", "London", "West African spice-led fine dining (abroad)"],
+      ["Yellow Chilli", "Lagos", "Upscale Nigerian classics on Victoria Island"],
+      ["Terra Kulture", "Lagos", "Nigerian dining inside an arts centre"]]],
+    ["Kenya", "africa", "Nyama choma, ugali and pilau", [
+      ["Carnivore", "Nairobi", "Famous open-fire grill with meats carved at the table"],
+      ["Talisman", "Nairobi", "Fusion dining in a Karen country house"]]],
+    ["South Africa", "africa", "Braai, bobotie and bunny chow", [
+      ["Wolfgat", "Paternoster", "Kobus van der Merwe's West Coast foraged menu"],
+      ["La Colombe", "Cape Town", "Fine dining in the Constantia forest"],
+      ["FYN", "Cape Town", "African-Japanese tasting menu by Peter Tempelhoff"]]],
+    ["United States", "americas", "Barbecue, burgers and Southern fried chicken", [
+      ["The French Laundry", "Yountville, CA", "Thomas Keller's Napa Valley landmark"],
+      ["Eleven Madison Park", "New York", "Daniel Humm's Madison Square dining room"],
+      ["Alinea", "Chicago", "Grant Achatz's avant-garde progressive menu"]]],
+    ["Canada", "americas", "Poutine, butter tarts and Montreal bagels", [
+      ["Alo", "Toronto", "French-leaning tasting menu by Patrick Kriss"],
+      ["Joe Beef", "Montreal", "Exuberant Québécois classics"],
+      ["Toqué!", "Montreal", "Normand Laprise's Québec terroir pioneer"]]],
+    ["Mexico", "americas", "Mole, tacos al pastor and tamales", [
+      ["Pujol", "Mexico City", "Enrique Olvera's mole madre and taco omakase"],
+      ["Quintonil", "Mexico City", "Jorge Vallejo's modern Mexican in Polanco"],
+      ["Rosetta", "Mexico City", "Elena Reygadas' Roma Norte townhouse"]]],
+    ["Cuba", "americas", "Ropa vieja, moros y cristianos and Cuban sandwich", [
+      ["La Guarida", "Havana", "Celebrated paladar in a crumbling Centro mansion"],
+      ["San Cristóbal", "Havana", "Antique-filled paladar in Centro Habana"]]],
+    ["Colombia", "americas", "Bandeja paisa, ajiaco and arepas", [
+      ["Leo", "Bogotá", "Leonor Espinosa's biodiversity tasting menu"],
+      ["El Chato", "Bogotá", "Álvaro Clavijo's modern Colombian"],
+      ["Celele", "Cartagena", "Caribbean Colombian ingredients in Getsemaní"]]],
+    ["Ecuador", "americas", "Ceviche, locro de papa and encebollado", [
+      ["Nuema", "Quito", "Andean-Amazon tasting menu"],
+      ["Zazu", "Quito", "Upscale Ecuadorian-Latin fusion"]]],
+    ["Peru", "americas", "Ceviche, lomo saltado and ají de gallina", [
+      ["Central", "Lima", "Virgilio Martínez's Peru by altitude"],
+      ["Maido", "Lima", "Nikkei cuisine by Mitsuharu Tsumura"],
+      ["Kjolle", "Lima", "Pía León's colourful Peruvian ingredients"]]],
+    ["Bolivia", "americas", "Salteñas, silpancho and quinoa", [
+      ["Gustu", "La Paz", "Bolivian-only ingredients at altitude"]]],
+    ["Brazil", "americas", "Feijoada, picanha and moqueca", [
+      ["D.O.M.", "São Paulo", "Alex Atala's Amazonian ingredients"],
+      ["Lasai", "Rio de Janeiro", "Rafa Costa e Silva's farm-driven menu"],
+      ["Mocotó", "São Paulo", "Iconic northeastern sertanejo cooking"]]],
+    ["Argentina", "americas", "Asado, empanadas and dulce de leche", [
+      ["Don Julio", "Buenos Aires", "Palermo's celebrated parrilla"],
+      ["Aramburu", "Buenos Aires", "Gonzalo Aramburu's tasting menu"],
+      ["Elena", "Buenos Aires", "Dry-aged beef at the Four Seasons"]]],
+    ["Chile", "americas", "Pastel de choclo, empanadas and curanto", [
+      ["Boragó", "Santiago", "Rodolfo Guzmán's endemic Chilean ingredients"],
+      ["99 Restaurante", "Santiago", "Relaxed modern Chilean tasting menu"],
+      ["Ambrosía", "Santiago", "Carolina Bazán's bistro-style fine dining"]]],
+    ["Australia", "oceania", "Barramundi, lamb and pavlova", [
+      ["Attica", "Melbourne", "Ben Shewry's native-ingredient menus"],
+      ["Quay", "Sydney", "Peter Gilmore's harbour-view fine dining"],
+      ["Brae", "Birregurra", "Dan Hunter's farm restaurant in Victoria"]]],
+    ["New Zealand", "oceania", "Hāngī, lamb and green-lipped mussels", [
+      ["Amisfield", "Queenstown", "Foraged menus at a Central Otago winery"],
+      ["Pasture", "Auckland", "Fire-led chef's counter in Parnell"]]]
+  ];
+
+  const regionName = Object.fromEntries(REGIONS.map(r => [r.id, r.name]));
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  // ---------- state ----------
+  const active = new Set(REGIONS.map(r => r.id));
+  let items = [];
+  let rot = 0;           // wheel rotation in radians (clockwise)
+  let spinning = false;
+  let soundOn = true;
+  let audioCtx = null;
+  const history = [];
+
+  const canvas = document.getElementById("wheel");
+  const ctx = canvas.getContext("2d");
+  const off = document.createElement("canvas");
+  const octx = off.getContext("2d");
+  const pointer = document.getElementById("pointer");
+  const spinBtn = document.getElementById("spinBtn");
+  const hub = document.getElementById("hub");
+  const statusEl = document.getElementById("status");
+  const resultEl = document.getElementById("result");
+  const historyEl = document.getElementById("history");
+  const soundBtn = document.getElementById("soundBtn");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // ---------- filters ----------
+  const filtersEl = document.getElementById("filters");
+  function renderFilters() {
+    const allOn = active.size === REGIONS.length;
+    let html = `<button class="chip all" type="button" data-region="*" aria-pressed="${allOn}">All regions <span class="n">${DATA.length}</span></button>`;
+    for (const r of REGIONS) {
+      const n = DATA.filter(d => d[1] === r.id).length;
+      html += `<button class="chip" type="button" data-region="${r.id}" aria-pressed="${active.has(r.id)}" style="--c: var(--r-${r.id})"><span class="dot"></span>${r.name} <span class="n">${n}</span></button>`;
+    }
+    filtersEl.innerHTML = html;
+  }
+  filtersEl.addEventListener("click", e => {
+    const b = e.target.closest("button[data-region]");
+    if (!b || spinning) return;
+    const id = b.dataset.region;
+    if (id === "*") {
+      REGIONS.forEach(r => active.add(r.id));
+    } else if (active.size === REGIONS.length) {
+      active.clear(); active.add(id);           // first click isolates a region
+    } else if (active.has(id)) {
+      if (active.size > 1) active.delete(id);   // never empty the wheel
+    } else {
+      active.add(id);
+    }
+    renderFilters(); buildItems(); drawOffscreen(); render();
+    statusEl.textContent = `${items.length} cuisines on the wheel`;
+  });
+
+  function buildItems() {
+    items = DATA.filter(d => active.has(d[1]));
+  }
+
+  // ---------- drawing ----------
+  function hexToRgb(h) {
+    h = h.replace("#", "");
+    if (h.length === 3) h = h.split("").map(c => c + c).join("");
+    const n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mix(rgb, target, t) { return rgb.map((v, i) => Math.round(v + (target[i] - v) * t)); }
+  function lum([r, g, b]) {
+    const f = c => { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
+    return .2126 * f(r) + .7152 * f(g) + .0722 * f(b);
+  }
+
+  let size = 0, dpr = 1;
+  function resize() {
+    const box = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    size = Math.max(200, Math.floor(box.width));
+    for (const c of [canvas, off]) { c.width = size * dpr; c.height = size * dpr; }
+    drawOffscreen(); render();
+  }
+
+  function drawOffscreen() {
+    if (!size) return;
+    const W = size * dpr, R = W / 2, n = items.length, seg = (Math.PI * 2) / n;
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.clearRect(0, 0, W, W);
+    const surface = css("--surface") || "#fff";
+    // rim
+    octx.beginPath(); octx.arc(R, R, R - 1 * dpr, 0, Math.PI * 2); octx.fillStyle = css("--hub"); octx.fill();
+    const rOuter = R - 8 * dpr;
+    const fontPx = Math.max(9, Math.min(15, Math.floor(size / (n * 0.55 + 18)))) * dpr;
+    octx.font = `600 ${fontPx}px Figtree, system-ui, sans-serif`;
+    octx.textBaseline = "middle";
+    octx.textAlign = "right";
+    let idxInRegion = {};
+    for (let i = 0; i < n; i++) {
+      const [name, reg] = items[i];
+      idxInRegion[reg] = (idxInRegion[reg] || 0) + 1;
+      const base = hexToRgb(css(`--r-${reg}`) || "#888888");
+      const rgb = idxInRegion[reg] % 2 ? base : mix(base, [255, 255, 255], 0.16);
+      const a0 = -Math.PI / 2 + i * seg, a1 = a0 + seg;
+      octx.beginPath(); octx.moveTo(R, R); octx.arc(R, R, rOuter, a0, a1); octx.closePath();
+      octx.fillStyle = `rgb(${rgb.join(",")})`; octx.fill();
+      octx.strokeStyle = surface; octx.lineWidth = Math.max(1, dpr * (n > 40 ? 0.8 : 1.4)); octx.stroke();
+      // label
+      octx.save();
+      octx.translate(R, R); octx.rotate(a0 + seg / 2);
+      octx.fillStyle = lum(rgb) > 0.42 ? "#16181F" : "#FFFFFF";
+      const maxW = rOuter * 0.62;
+      let label = name;
+      while (octx.measureText(label).width > maxW && label.length > 4) label = label.slice(0, -2) + "…";
+      octx.fillText(label, rOuter - 12 * dpr, 0);
+      octx.restore();
+    }
+    // inner ring
+    octx.beginPath(); octx.arc(R, R, rOuter * 0.27, 0, Math.PI * 2); octx.fillStyle = surface; octx.fill();
+  }
+
+  function render() {
+    if (!size) return;
+    const W = size * dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, W);
+    ctx.translate(W / 2, W / 2); ctx.rotate(rot); ctx.translate(-W / 2, -W / 2);
+    ctx.drawImage(off, 0, 0);
+  }
+
+  // index of the slice currently under the top pointer
+  function indexAt(angle) {
+    const n = items.length, seg = (Math.PI * 2) / n;
+    const a = ((-angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    return Math.min(n - 1, Math.floor(a / seg));
+  }
+
+  // ---------- sound ----------
+  function tickSound() {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(600, t + 0.03);
+      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.06);
+    } catch (_) { /* audio unavailable */ }
+  }
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    soundBtn.textContent = soundOn ? "Sound on" : "Sound off";
+  });
+
+  // ---------- spin ----------
+  function rand() {
+    const a = new Uint32Array(1);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return a[0] / 4294967296;
+  }
+  const easeOut = t => 1 - Math.pow(1 - t, 4);
+
+  function spin() {
+    if (spinning || !items.length) return;
+    spinning = true; spinBtn.disabled = true; hub.disabled = true;
+    statusEl.textContent = "Spinning…";
+    try { if (soundOn) { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } } catch (_) {}
+
+    const n = items.length, seg = (Math.PI * 2) / n, TAU = Math.PI * 2;
+    const target = Math.floor(rand() * n);
+    const within = 0.15 + rand() * 0.7;                  // land inside the slice, away from edges
+    const desired = ((TAU - (target + within) * seg) % TAU + TAU) % TAU;
+    const current = ((rot % TAU) + TAU) % TAU;
+    const delta = ((desired - current) % TAU + TAU) % TAU;
+    const quick = reduceMotion.matches;
+    const turns = quick ? 1 : 5 + Math.floor(rand() * 3);
+    const start = rot, end = rot + turns * TAU + delta;
+    const dur = quick ? 900 : 5200 + rand() * 1200;
+    const t0 = performance.now();
+    let lastIdx = indexAt(rot);
+
+    function frame(now) {
+      const t = Math.min(1, (now - t0) / dur);
+      rot = start + (end - start) * easeOut(t);
+      render();
+      const idx = indexAt(rot);
+      if (idx !== lastIdx) {
+        lastIdx = idx;
+        tickSound();
+        if (!quick) { pointer.classList.remove("tick"); void pointer.getBoundingClientRect(); pointer.classList.add("tick"); }
+        statusEl.textContent = items[idx][0];
+      }
+      if (t < 1) requestAnimationFrame(frame);
+      else finish(indexAt(rot));
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function finish(idx) {
+    spinning = false; spinBtn.disabled = false; hub.disabled = false;
+    const item = items[idx];
+    statusEl.textContent = `Landed on ${item[0]}. Spin again for another cuisine.`;
+    showResult(item, false);
+    history.unshift(item[0]);
+    if (history.length > 8) history.pop();
+    renderHistory();
+  }
+
+  // ---------- result ----------
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const mapUrl = (name, city) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${name}, ${city}`);
+  const pinSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
+
+  function showResult(item, isExample) {
+    const [country, reg, dish, rs] = item;
+    resultEl.innerHTML = `
+      <div class="res-head">
+        <div class="res-meta">
+          ${isExample ? '<span class="example">Example pick</span>' : ''}
+          <span class="tag" style="--c: var(--r-${reg})"><span class="dot"></span>${esc(regionName[reg])}</span>
+        </div>
+        <h2 class="country">${esc(country)}</h2>
+        <p class="dish">Order: <b>${esc(dish)}</b></p>
+      </div>
+      <p class="list-label">Top tables</p>
+      <ol class="restaurants">
+        ${rs.map(([name, city, note]) => `
+          <li>
+            <div>
+              <div class="r-name">${esc(name)}</div>
+              <div class="r-city">${esc(city)}</div>
+              <div class="r-note">${esc(note)}</div>
+            </div>
+            <a class="map" href="${mapUrl(name, city)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(name)} in Google Maps">${pinSvg}Map</a>
+          </li>`).join("")}
+      </ol>
+      <p class="fine">Check opening hours and book ahead; most of these take reservations weeks out.</p>`;
+    resultEl.classList.remove("flash"); void resultEl.offsetWidth; resultEl.classList.add("flash");
+  }
+
+  function renderHistory() {
+    historyEl.innerHTML = history.map(c => `<button class="hchip" type="button" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  }
+  historyEl.addEventListener("click", e => {
+    const b = e.target.closest("button[data-c]");
+    if (!b) return;
+    const item = DATA.find(d => d[0] === b.dataset.c);
+    if (item) showResult(item, false);
+  });
+
+  // ---------- wiring ----------
+  spinBtn.addEventListener("click", spin);
+  hub.addEventListener("click", spin);
+  canvas.addEventListener("click", spin);
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" && !/^(INPUT|TEXTAREA|BUTTON|A|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); spin(); }
+  });
+
+  const redraw = () => { drawOffscreen(); render(); };
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  new ResizeObserver(resize).observe(canvas.parentElement);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+
+  renderFilters();
+  buildItems();
+  // Start resting on Japan so the first view shows a full result.
+  const startIdx = items.findIndex(d => d[0] === "Japan");
+  rot = -((startIdx + 0.5) * (Math.PI * 2) / items.length);
+  showResult(items[startIdx], true);
+  statusEl.textContent = `${items.length} cuisines on the wheel. Tap Spin or press Space.`;
+  resize();
+})();
+</script>
+</body>
+</html>
